@@ -33,3 +33,27 @@ jobs:
 
       - name: Analisis SCA
         run: pip-audit -r requirements.txt
+
+  iac:
+    name: Infrastructure Scan
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar codigo
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Instalar Checkov
+        run: pip install checkov
+
+      - name: Reporte completo IaC
+        run: |
+          checkov -f azure-template.bicep --soft-fail
+
+      - name: Validaciones obligatorias
+        run: |
+          checkov -f azure-template.bicep --check CKV_AZURE_14,CKV_AZURE_15,CKV_AZURE_16
